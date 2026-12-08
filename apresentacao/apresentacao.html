@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Give Me Some Credit: quem vai deixar de pagar?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --dark:#101B2D; --dark2:#1B2A44; --light:#F6F4EE; --paper:#FFFFFF; --ink:#1B2433; --soft:#4A5568;
+  --teal:#1F7A7A; --tealbg:#DCEEEC; --orange:#D2691E; --orangebg:#FCE9DB; --line:#D9D5C9; --mist:#B9C7DA; --track:#E8E4D8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b1220;overflow:hidden;font-family:"Segoe UI",Inter,Arial,Helvetica,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:var(--light)}
+.slide{position:absolute;inset:0;padding:100px 140px 110px;display:none;flex-direction:column;background:var(--light)}
+.slide.active{display:flex}
+.slide.dark{background:var(--dark);color:#F1EEE6}
+h1{font-size:112px;line-height:1.05;font-weight:700;letter-spacing:-1px}
+h2{font-size:78px;line-height:1.08;font-weight:700;letter-spacing:-1px;margin-bottom:28px}
+h3{font-size:44px;line-height:1.2;font-weight:700;margin-bottom:12px}
+p,li{font-size:38px;line-height:1.35}
+.eyebrow{font-size:30px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--teal);margin-bottom:20px}
+.dark .eyebrow{color:#7FD1C7}
+.lead{font-size:46px;line-height:1.3;color:var(--soft)}
+.dark .lead{color:var(--mist)}
+.row{display:flex;gap:40px}
+.col{display:flex;flex-direction:column}
+.grow{flex:1}
+.mid{align-items:center}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:40px 44px}
+.row>.card{display:flex;flex-direction:column;justify-content:center}
+.card.accent{background:var(--tealbg);border-color:#B5D6D2}
+.card.warn{background:var(--orangebg);border-color:#F2C9A7}
+.big{font-size:170px;line-height:1;font-weight:700;letter-spacing:-3px;color:var(--teal)}
+.big.o{color:#B85A17}
+.big.sm{font-size:120px}
+.dark .big{color:#7FD1C7}
+.cap{font-size:36px;line-height:1.3;color:var(--soft);margin-top:14px}
+.dark .cap{color:var(--mist)}
+.bars{width:100%}
+.b{display:flex;align-items:center;gap:28px;margin:16px 0}
+.b .lab{width:620px;font-size:38px;line-height:1.15}
+.b .track{position:relative;flex:1;height:58px;background:var(--track);border-radius:12px}
+.b .fill{height:100%;border-radius:12px;background:var(--teal)}
+.b .fill.o{background:var(--orange)}
+.b .fill.g{background:#9AA3B2}
+.b .val{width:170px;font-size:42px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.b.win .lab,.b.win .val{color:#115252}
+.mini .b{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:18px 0}
+.mini .b .lab{width:auto;font-size:36px}
+.mini .b .val{width:auto;font-size:40px}
+.mini .b .track{grid-column:1 / 3;order:3;height:36px}
+.mark{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink)}
+.marklab{position:absolute;top:-46px;font-size:26px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
+.flow{display:flex;align-items:stretch}
+.step{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:48px 40px}
+.step .num{font-size:30px;font-weight:700;color:var(--teal);margin-bottom:12px}
+.step.lock{background:var(--dark);border-color:var(--dark);color:#F1EEE6}
+.step.lock .num{color:#7FD1C7}
+.step p{font-size:38px}
+.arrow{align-self:center;font-size:64px;color:var(--teal);padding:0 16px}
+.ladder{display:flex;gap:20px;align-items:stretch}
+.rung{flex:1;border-radius:22px;padding:40px 30px;background:var(--paper);border:2px solid var(--line)}
+.rung h3{font-size:42px;margin-bottom:16px}
+.rung p{font-size:35px;line-height:1.3;color:var(--soft)}
+.rung.win{background:var(--tealbg);border-color:#B5D6D2}
+.rung.base{background:#ECEAE2}
+.tag{display:inline-block;font-size:28px;font-weight:700;padding:6px 20px;border-radius:999px;background:var(--tealbg);color:#115252}
+.tag.o{background:var(--orangebg);color:#8A3F0A}
+.foot{position:absolute;left:140px;right:140px;bottom:40px;display:flex;justify-content:space-between;font-size:26px;color:#7A8394}
+.dark .foot{color:#8696B0}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:var(--teal);width:0;transition:width .25s}
+#notes{position:absolute;left:0;right:0;bottom:0;max-height:320px;overflow:auto;background:rgba(16,27,45,.97);color:#F1EEE6;font-size:30px;line-height:1.4;padding:26px 140px 30px;display:none;border-top:4px solid var(--orange);z-index:5}
+#notes b{color:#F6B07A}
+#notes.show{display:block}
+#help{position:absolute;right:30px;top:20px;font-size:22px;color:#7A8394;opacity:0;transition:opacity .4s;z-index:6}
+#stage:hover #help{opacity:.9}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{display:flex!important;position:relative;width:1920px;height:1080px;page-break-after:always}
+  #bar,#notes,#help{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="help">← → navegar · F tela cheia · N notas · Home/End</div>
+
+<!-- 1. CAPA -->
+<section class="slide dark" data-notes="<b>(~20 s)</b> Oi, eu sou o Vinícius. Este é o meu trabalho de Reconhecimento de Padrões. Escolhi um desafio do Kaggle chamado <i>Give Me Some Credit</i>: prever quais clientes de um banco vão deixar de pagar. Vou contar o problema, o que os dados tinham de estranho, como testei os modelos sem me enganar e o que o resultado quer dizer.">
+  <div class="col grow" style="justify-content:center">
+    <div class="eyebrow">Consolidação do conteúdo · Kaggle</div>
+    <h1>Quem vai deixar<br>de pagar?</h1>
+    <p class="lead" style="margin-top:36px;font-size:54px;color:#F1EEE6">Desafio <i>Give Me Some Credit</i>, do Kaggle</p>
+    <p class="lead" style="margin-top:90px;font-size:34px">Vinícius Caetano<br>Reconhecimento de Padrões · Mestrado Profissional em Computação Aplicada · Ifes Serra</p>
+  </div>
+</section>
+
+<!-- 2. PROBLEMA -->
+<section class="slide" data-notes="<b>(~40 s)</b> Imagine que você é um banco. Chega um cliente pedindo crédito e você precisa decidir: empresto ou não? Se emprestar para quem não paga, perde dinheiro. Se negar para quem pagaria, perde um bom cliente. O desafio do Kaggle dá o histórico de 150 mil clientes, com 10 informações de cada um, como idade, renda e atrasos, e diz quem ficou mais de 90 dias sem pagar nos dois anos seguintes. O objetivo é aprender com isso a prever o próximo. E repare num número: só 6,7% deixaram de pagar. Guarda esse número.">
+  <div class="eyebrow">1 · O problema</div>
+  <h2>O banco precisa decidir a quem emprestar</h2>
+  <p class="lead">Prever quem vai ficar <b>mais de 90 dias sem pagar</b> nos próximos 2 anos.</p>
+  <div class="row grow" style="padding:30px 0 30px">
+    <div class="card grow"><div class="big">150 mil</div><div class="cap">clientes com histórico conhecido</div></div>
+    <div class="card grow"><div class="big">10</div><div class="cap">informações de cada um: idade, renda, atrasos…</div></div>
+    <div class="card grow warn"><div class="big o">6,7%</div><div class="cap">deixaram de pagar. É um caso raro.</div></div>
+  </div>
+  <div class="foot"><span>kaggle.com/c/GiveMeSomeCredit</span><span>2</span></div>
+</section>
+
+<!-- 3. ARMADILHA -->
+<section class="slide" data-notes="<b>(~50 s)</b> Como só 6,7% não pagam, existe uma armadilha. Um modelo burro que responde sempre ‘esse cliente vai pagar’ acerta 93,3% das vezes. Parece ótimo, mas ele não encontra nenhum caso de calote, então é inútil. Por isso não uso porcentagem de acerto como métrica principal. Uso a AUC, que funciona assim: sorteio um cliente que não pagou e um que pagou, e vejo se o modelo deu nota de risco maior ao que não pagou. A AUC é a porcentagem de vezes em que ele acerta essa comparação. 0,5 é cara ou coroa, 1,0 é perfeito. <i>(Nos detalhes: AUC-ROC como métrica principal, e AUC-PR, precisão, recall e F1 como apoio.)</i>">
+  <div class="eyebrow">2 · Como medir</div>
+  <h2>Acertar 93% não prova nada</h2>
+  <div class="row grow" style="padding:20px 0 30px;gap:50px">
+    <div class="card warn" style="flex:1"><div class="big o">93,3%</div><div class="cap" style="font-size:40px">é quanto acerta quem responde sempre <b>“vai pagar”</b>.<br>E não acha nenhum caso de calote.</div></div>
+    <div class="card accent" style="flex:1.1">
+      <h3>Então uso a AUC</h3>
+      <p style="margin-top:6px">A chance de o modelo dar <b>nota de risco maior</b> a quem não pagou do que a quem pagou.</p>
+      <div style="margin-top:34px;display:flex;justify-content:space-between;font-size:34px;font-weight:700"><span>0,5 · cara ou coroa</span><span>1,0 · perfeito</span></div>
+      <div style="height:20px;border-radius:10px;background:linear-gradient(90deg,#9AA3B2,#1F7A7A);margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Desbalanceamento muda a métrica, não só o modelo</span><span>3</span></div>
+</section>
+
+<!-- 4. EDA -->
+<section class="slide" data-notes="<b>(~55 s)</b> Explorando os dados, três padrões aparecem. Primeiro, atrasos: quem nunca atrasou 90 dias não paga em 4,6% dos casos. Quem atrasou uma vez, 33,7%. Quem atrasou quatro ou mais, cerca de 65%. Segundo, o uso do limite do cartão: quem usa até 10% do limite não paga em 1,8%; quem estoura o limite, 40%. Terceiro, a idade protege: 11,6% entre os mais jovens, 2,1% acima de 75 anos. Ou seja, o histórico de atrasos é o sinal mais forte, e é coerente com o bom senso.">
+  <div class="eyebrow">3 · O que os dados mostram</div>
+  <h2>Três sinais claros de risco</h2>
+  <p class="lead" style="font-size:38px">Porcentagem de clientes que <b>não pagaram</b>, em cada grupo:</p>
+  <div class="row grow mini" style="gap:36px;padding:16px 0 30px">
+    <div class="card grow" style="padding:36px 36px"><h3>Atrasos de 90 dias</h3>
+      <div class="bars">
+        <div class="b"><div class="lab">nenhum</div><div class="track"><div class="fill" style="width:7%"></div></div><div class="val">4,6%</div></div>
+        <div class="b"><div class="lab">1 atraso</div><div class="track"><div class="fill o" style="width:52%"></div></div><div class="val">33,7%</div></div>
+        <div class="b"><div class="lab">4 ou mais</div><div class="track"><div class="fill o" style="width:100%"></div></div><div class="val">~65%</div></div>
+      </div></div>
+    <div class="card grow" style="padding:36px 36px"><h3>Uso do limite de crédito</h3>
+      <div class="bars">
+        <div class="b"><div class="lab">até 10%</div><div class="track"><div class="fill" style="width:4.5%"></div></div><div class="val">1,8%</div></div>
+        <div class="b"><div class="lab">80 a 100%</div><div class="track"><div class="fill o" style="width:46%"></div></div><div class="val">18,6%</div></div>
+        <div class="b"><div class="lab">100 a 200%</div><div class="track"><div class="fill o" style="width:100%"></div></div><div class="val">40%</div></div>
+      </div></div>
+    <div class="card grow" style="padding:36px 36px"><h3>Idade</h3>
+      <div class="bars">
+        <div class="b"><div class="lab">até 25 anos</div><div class="track"><div class="fill o" style="width:100%"></div></div><div class="val">11,6%</div></div>
+        <div class="b"><div class="lab">45 a 55</div><div class="track"><div class="fill" style="width:65%"></div></div><div class="val">7,6%</div></div>
+        <div class="b"><div class="lab">acima de 75</div><div class="track"><div class="fill" style="width:18%"></div></div><div class="val">2,1%</div></div>
+      </div></div>
+  </div>
+  <div class="foot"><span>Base de treino · cada barra é a taxa de “não pagou” daquele grupo</span><span>4</span></div>
+</section>
+
+<!-- 5. PEGADINHAS -->
+<section class="slide" data-notes="<b>(~70 s)</b> Os dados tinham duas pegadinhas. A primeira: nas colunas de atraso, o valor 98 aparece em 269 clientes, sempre nos mesmos, nas três colunas. Ninguém atrasa 98 vezes: é um código do sistema. E esses clientes são de alto risco: 60% não pagaram, contra 6,7% da base. Então não dá para jogar fora; eu marquei esses clientes com uma etiqueta própria. A segunda: a coluna DebtRatio, que deveria ser dívida dividida por renda, tem valores enormes. Descobri que quase todos vêm de quem não informou renda. Sem renda para dividir, o campo guarda a dívida em valor absoluto: a mediana é 1.159, contra 0,30 de quem informou renda. Tratei esses casos como ‘dado ausente’. Detalhe técnico: são hipóteses minhas a partir dos dados, o dicionário do Kaggle não explica isso. Outros ajustes menores: renda ausente em 19,8%, 609 linhas duplicadas.">
+  <div class="eyebrow">4 · Preparando os dados</div>
+  <h2>Duas pegadinhas escondidas</h2>
+  <div class="row grow" style="gap:50px;padding:20px 0 30px">
+    <div class="card" style="flex:1"><span class="tag o">Pegadinha 1</span><h3 style="margin-top:20px">O valor 98 é um código</h3>
+      <p>Aparece em 269 clientes, sempre os mesmos. Ninguém atrasa 98 vezes.</p>
+      <div class="big sm o" style="margin-top:22px">60%</div><div class="cap">desses clientes não pagaram (na base toda: 6,7%). <b>Virou uma etiqueta, não lixo.</b></div></div>
+    <div class="card" style="flex:1"><span class="tag o">Pegadinha 2</span><h3 style="margin-top:20px">A “razão de dívida” sem renda</h3>
+      <p>Valores gigantes vêm de quem não informou renda: o campo guarda a dívida em reais, não uma razão.</p>
+      <div class="big sm o" style="margin-top:22px">1.159<span style="font-size:48px;letter-spacing:0"> vs 0,30</span></div><div class="cap">mediana sem renda contra com renda. <b>Tratado como dado ausente.</b></div></div>
+  </div>
+  <div class="foot"><span>Hipóteses a partir dos dados: o dicionário do Kaggle não explica esses casos</span><span>5</span></div>
+</section>
+
+<!-- 6. SEM TRAPACA -->
+<section class="slide" data-notes="<b>(~55 s)</b> Para não me enganar, tratei os dados como uma prova. Passo um: separo 20% dos clientes e tranco numa gaveta. Esses 29.879 clientes não participam de nada até o fim. Passo dois: com os outros 80%, eu treino e comparo os modelos, usando validação cruzada: o treino é dividido em cinco partes, o modelo aprende com quatro e é testado na quinta, e roda cinco vezes. Isso também escolhe as configurações de cada modelo e o ponto de corte. Passo três: abro a gaveta uma única vez, no fim. Se eu ajustasse o modelo olhando o teste, o resultado seria otimista demais. <i>(Nos detalhes: tudo que aprende dos dados, como a mediana usada para preencher faltantes, fica dentro de um Pipeline e é recalculado em cada dobra só com o treino; GridSearchCV escolhe os hiperparâmetros pela AUC; o limiar sai de previsões fora da amostra.)</i>">
+  <div class="eyebrow">5 · Como evitei me enganar</div>
+  <h2>Como uma prova, com gabarito trancado</h2>
+  <div class="col grow" style="justify-content:center;padding-bottom:40px"><div class="flow">
+    <div class="step lock"><div class="num">1 · SEPARAR</div><h3 style="color:#F1EEE6">20% na gaveta</h3><p>29.879 clientes, que ninguém olha até o fim.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">2 · ESTUDAR</div><h3>Treinar com os 80%</h3><p>Testa e compara os modelos em 5 rodadas (validação cruzada).</p></div>
+    <div class="arrow">→</div>
+    <div class="step lock"><div class="num">3 · PROVA FINAL</div><h3 style="color:#F1EEE6">Abrir só 1 vez</h3><p>O resultado que eu mostro vem daqui.</p></div>
+  </div>
+  <p class="lead" style="margin-top:70px;font-size:46px">Se eu ajustasse o modelo olhando a prova, o resultado seria <b style="color:#B85A17">bonito demais para ser verdade</b>.</p></div>
+  <div class="foot"><span>Treino: 119.512 clientes · Teste: 29.879 · mesma proporção de 6,7% nos dois</span><span>6</span></div>
+</section>
+
+<!-- 7. MODELOS -->
+<section class="slide" data-notes="<b>(~55 s)</b> Testei cinco modelos, do mais simples ao mais sofisticado. O primeiro é o chute: sempre responde a mesma coisa, é o piso, qualquer modelo útil precisa passar dele. A regressão logística soma pesos de cada informação, é simples e fácil de explicar a um auditor. A árvore de decisão faz uma sequência de perguntas de sim ou não. O Random Forest junta centenas de árvores que votam. E o Gradient Boosting constrói as árvores em sequência, e cada uma corrige os erros da anterior. A ideia é ver se o modelo mais complexo realmente compensa. <i>(Nos detalhes: class_weight balanceado para a classe rara; Árvore com profundidade limitada para não decorar o treino.)</i>">
+  <div class="eyebrow">6 · Os modelos</div>
+  <h2>Do mais simples ao mais sofisticado</h2>
+  <div class="col grow" style="justify-content:center;padding-bottom:40px"><div class="ladder">
+    <div class="rung base"><h3>Chute</h3><p>Responde sempre “vai pagar”. É o <b>piso</b>.</p></div>
+    <div class="rung"><h3>Regressão logística</h3><p>Soma pesos de cada informação. Fácil de explicar.</p></div>
+    <div class="rung"><h3>Árvore de decisão</h3><p>Uma sequência de perguntas de sim ou não.</p></div>
+    <div class="rung"><h3>Random Forest</h3><p>Centenas de árvores que <b>votam</b>.</p></div>
+    <div class="rung win"><h3>Gradient Boosting</h3><p>Árvores em sequência: cada uma <b>corrige a anterior</b>.</p></div>
+  </div>
+  <p class="lead" style="margin-top:70px;font-size:48px">Pergunta do trabalho: <b>o modelo mais complexo compensa?</b></p></div>
+  <div class="foot"><span>scikit-learn</span><span>7</span></div>
+</section>
+
+<!-- 8. RESULTADO -->
+<section class="slide" data-notes="<b>(~55 s)</b> Este é o resultado na prova final. O Gradient Boosting teve a melhor AUC, 0,865, mas o Random Forest ficou praticamente empatado, 0,864. A grande surpresa é a distância para a regressão logística, o modelo simples: só 0,01. Ou seja, na prática, os modelos sofisticados ganham muito pouco, porque o problema é basicamente ‘mais atrasos, mais risco’, e até um modelo simples capta isso. Em crédito, um modelo simples que se explica pode valer mais que 0,01 de AUC. E o resultado da prova final, 0,865, é igual ao da validação cruzada, 0,8655: não houve autoengano. <i>(Desvio entre as 5 dobras: cerca de 0,002.)</i>">
+  <div class="eyebrow">7 · Resultado na prova final</div>
+  <h2>O mais sofisticado ganha, mas por pouco</h2>
+  <p class="lead" style="font-size:38px;margin-bottom:6px">AUC de cada modelo (quanto maior, melhor):</p>
+  <div class="bars" style="margin-top:46px">
+    <div class="b win"><div class="lab">Gradient Boosting</div><div class="track"><div class="fill" style="width:86.5%"></div><div class="mark" style="left:50%"></div><div class="marklab" style="left:50%">0,5 = cara ou coroa</div></div><div class="val">0,865</div></div>
+    <div class="b"><div class="lab">Random Forest</div><div class="track"><div class="fill" style="width:86.4%"></div><div class="mark" style="left:50%"></div></div><div class="val">0,864</div></div>
+    <div class="b"><div class="lab">Regressão logística</div><div class="track"><div class="fill" style="width:85.6%"></div><div class="mark" style="left:50%"></div></div><div class="val">0,856</div></div>
+    <div class="b"><div class="lab">Árvore de decisão</div><div class="track"><div class="fill" style="width:85.2%"></div><div class="mark" style="left:50%"></div></div><div class="val">0,852</div></div>
+    <div class="b"><div class="lab">Chute (piso)</div><div class="track"><div class="fill g" style="width:50%"></div><div class="mark" style="left:50%"></div></div><div class="val">0,500</div></div>
+  </div>
+  <div class="row" style="margin-top:44px;gap:60px">
+    <p class="grow"><b>Só 0,01</b> separa o melhor do modelo simples.</p>
+    <p class="grow"><b>Mesmo valor</b> na validação e na prova final: sem autoengano.</p>
+  </div>
+  <div class="foot"><span>Conjunto de teste · 29.879 clientes</span><span>8</span></div>
+</section>
+
+<!-- 9. NA PRATICA -->
+<section class="slide dark" data-notes="<b>(~60 s)</b> E o que o modelo faz de fato? Usando o ponto de corte que escolhi só com o treino, ele encontra 52 de cada 100 clientes que não vão pagar. Quando ele dá um alerta, acerta em 40 de cada 100: os outros 60 são alarmes falsos. E libera 94 de cada 100 bons pagadores. Repare que a acurácia total dele é 91,6%, menor que os 93,3% do chute que não acha ninguém. Isso mostra, na prática, por que a porcentagem de acerto não serve aqui. Também importante: o ponto de corte é decisão de negócio. Emprestar a quem não paga custa mais que negar a um bom cliente, então um banco real moveria esse corte. <i>(Nos detalhes: recall 52,5%, precisão 40,2%, limiar 0,78 escolhido por F1 em previsões fora da amostra.)</i>">
+  <div class="eyebrow">8 · Na prática</div>
+  <h2>Acha metade dos calotes, com alarmes falsos</h2>
+  <div class="row grow" style="gap:40px;padding:20px 0 30px">
+    <div class="card" style="flex:1;background:var(--dark2);border-color:#2B3E60"><div class="big">52</div><div class="cap">de cada 100 clientes que <b>não vão pagar</b> são encontrados</div></div>
+    <div class="card" style="flex:1;background:var(--dark2);border-color:#2B3E60"><div class="big">40</div><div class="cap">de cada 100 <b>alertas</b> são calotes de verdade. Os outros 60 são alarmes falsos.</div></div>
+    <div class="card" style="flex:1;background:var(--dark2);border-color:#2B3E60"><div class="big">94</div><div class="cap">de cada 100 <b>bons pagadores</b> são liberados</div></div>
+  </div>
+  <p style="color:#F1EEE6;font-size:38px"><b style="color:#F6B07A">Acurácia total: 91,6%</b>, menos que os 93,3% do chute. Por isso ela não serve aqui.</p>
+  <div class="foot"><span>Ponto de corte escolhido só com os dados de treino</span><span>9</span></div>
+</section>
+
+<!-- 10. IMPORTANCIA -->
+<section class="slide" data-notes="<b>(~40 s)</b> Para entender em que o modelo se apoia, eu embaralho uma informação de cada vez e vejo o quanto a qualidade piora. Se piora muito, aquela informação importava. O uso do limite de crédito é a mais importante, o dobro da segunda. Depois vêm os atrasos e a idade. Um cuidado: as três colunas de atraso são parecidas entre si, então quando embaralho uma, as outras compensam; somando, o histórico de atrasos pesa mais do que cada barra mostra. Número de dependentes quase não importa. <i>(Nos detalhes: importância por permutação no teste, medida pela queda da AUC.)</i>">
+  <div class="eyebrow">9 · Em que o modelo se apoia</div>
+  <h2>Limite de crédito e atrasos mandam</h2>
+  <p class="lead" style="font-size:38px;margin-bottom:6px">O quanto a qualidade piora se a informação for embaralhada:</p>
+  <div class="bars" style="margin-top:20px">
+    <div class="b win"><div class="lab">Uso do limite de crédito</div><div class="track"><div class="fill" style="width:95.7%"></div></div><div class="val">0,067</div></div>
+    <div class="b"><div class="lab">Atrasos de 90 dias</div><div class="track"><div class="fill o" style="width:45.7%"></div></div><div class="val">0,032</div></div>
+    <div class="b"><div class="lab">Atrasos de 30 a 59 dias</div><div class="track"><div class="fill o" style="width:42.9%"></div></div><div class="val">0,030</div></div>
+    <div class="b"><div class="lab">Atrasos de 60 a 89 dias</div><div class="track"><div class="fill o" style="width:21.4%"></div></div><div class="val">0,015</div></div>
+    <div class="b"><div class="lab">Idade</div><div class="track"><div class="fill" style="width:12.9%"></div></div><div class="val">0,009</div></div>
+    <div class="b"><div class="lab">Renda, dependentes e outras</div><div class="track"><div class="fill g" style="width:7%"></div></div><div class="val">&lt; 0,008</div></div>
+  </div>
+  <p class="cap" style="margin-top:20px">Os três tipos de atraso se parecem entre si: <b>somados</b>, o histórico de atrasos pesa mais do que cada barra.</p>
+  <div class="foot"><span>Importância por permutação, no conjunto de teste</span><span>10</span></div>
+</section>
+
+<!-- 11. CONCLUSAO -->
+<section class="slide" data-notes="<b>(~50 s)</b> Concluindo, três ideias. Primeira: o que mais pesou foi entender os dados, não escolher o algoritmo; os códigos 98 e a razão de dívida sem renda teriam estragado qualquer modelo. Segunda: o Gradient Boosting foi o melhor, com AUC 0,865, mas um modelo simples chega a 0,856, e em crédito poder explicar a decisão pesa. Terceira: o processo foi desenhado para não trapacear, com a prova final aberta uma única vez. Limites: escolhi o ponto de corte por F1 e não por custo real, não conferi se as probabilidades são bem calibradas, e usar idade em decisão de crédito pode ter restrição legal. Próximos passos: definir o custo de cada erro com o negócio, calibrar as probabilidades e explicar cada decisão individual com SHAP.">
+  <div class="eyebrow">10 · Conclusão</div>
+  <h2>O que ficou</h2>
+  <div class="row grow" style="gap:44px;padding:20px 0 30px">
+    <div class="card" style="flex:1"><div class="big sm">1</div><h3>Entender os dados</h3><p style="font-size:34px">pesou mais que escolher o algoritmo.</p></div>
+    <div class="card" style="flex:1"><div class="big sm">2</div><h3>Complexo, por pouco</h3><p style="font-size:34px">Gradient Boosting: 0,865. O simples chega a 0,856.</p></div>
+    <div class="card" style="flex:1"><div class="big sm">3</div><h3>Sem trapaça</h3><p style="font-size:34px">prova final aberta uma única vez.</p></div>
+  </div>
+  <div class="card accent"><p style="font-size:36px"><b>Próximos passos:</b> definir o custo real de cada erro com o negócio · calibrar as probabilidades · explicar cada decisão (SHAP).</p></div>
+  <div class="foot"><span>Limitações completas no notebook, seção 7</span><span>11</span></div>
+</section>
+
+<!-- 12. FIM -->
+<section class="slide dark" data-notes="<b>(~10 s)</b> O notebook completo está no GitHub, com um README para reproduzir tudo. Obrigado, e fico à disposição para perguntas.">
+  <div class="col grow" style="justify-content:center">
+    <div class="eyebrow">Obrigado</div>
+    <h1 style="font-size:104px">Perguntas?</h1>
+    <p class="lead" style="margin-top:56px;color:#F1EEE6">Notebook e código no GitHub:</p>
+    <p style="font-size:46px;margin-top:10px;color:#7FD1C7">github.com/ViniciusgCaetano/give-me-some-credit</p>
+    <p class="lead" style="margin-top:80px;font-size:32px">Python · pandas · scikit-learn · semente fixa (42) · README com os passos para reproduzir</p>
+  </div>
+</section>
+
+<div id="notes"></div>
+<div id="bar"></div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'), slides=[].slice.call(document.querySelectorAll('.slide')),
+      notes=document.getElementById('notes'), bar=document.getElementById('bar'), i=0;
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    notes.innerHTML=slides[i].getAttribute('data-notes')||'';
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    history.replaceState(null,'','#'+(i+1));
+  }
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){show(i+1);e.preventDefault()}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){show(i-1);e.preventDefault()}
+    else if(k==='Home')show(0); else if(k==='End')show(slides.length-1);
+    else if(k==='n'||k==='N')notes.classList.toggle('show');
+    else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  });
+  document.addEventListener('click',function(e){show(e.clientX>innerWidth/3?i+1:i-1)});
+  addEventListener('resize',fit); fit();
+  show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>

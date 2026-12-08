@@ -20,11 +20,25 @@ Objetivo: prever a probabilidade de um tomador de crédito sofrer atraso grave (
 
 A base é desbalanceada (6,7% de inadimplentes), por isso a métrica principal é a AUC-ROC e não a acurácia.
 
+### Além do modelo único (seção 7 do notebook)
+
+| Pergunta | Resultado |
+|---|---|
+| Ensembles de modelos ajudam? | Empilhamento 0,8654 e votação 0,8647 na validação cruzada, contra 0,8655 do Gradient Boosting: **empate**. As previsões dos modelos têm correlação de 0,93 a 0,98 |
+| Mais dados ajudariam? | Não: a curva de aprendizado achata depois de ~25 mil clientes |
+| Ponto de corte por custo | Com calote 2×, 5× e 10× mais caro, o mesmo modelo acha 41%, 57% e 70% dos calotes |
+| A nota é uma probabilidade? | Não: média de 0,33 contra 6,7% reais. A calibração isotônica leva a 0,069 (Brier de 0,146 para 0,049) sem mudar a AUC |
+| Perfis de clientes (KMeans) | k = 2 pela silhueta: um grupo de 7% dos clientes com 34,6% de inadimplência. Como feature, não melhora o modelo |
+
+**Apresentação:** [`apresentacao/apresentacao.html`](apresentacao/apresentacao.html), 20 slides com notas de fala (tecla N).
+
 ## Técnicas usadas
 
 `Pipeline` com limpeza e engenharia de features, imputação e padronização dentro da validação cruzada (sem vazamento),
 `GridSearchCV` com `StratifiedKFold` (5 dobras), Árvore de Decisão, Random Forest e Gradient Boosting,
 escolha de limiar por previsões fora da amostra, curvas ROC e Precisão × Recall, matriz de confusão e importância por permutação.
+Na seção 7: votação suave e empilhamento (*stacking*), curva de aprendizado, limiar por custo, calibração (`CalibratedClassifierCV`),
+dependência parcial e KMeans (silhueta, cotovelo e distâncias aos centros como feature dentro do `Pipeline`).
 
 ## Como reproduzir
 
@@ -36,4 +50,4 @@ pip install -r requirements.txt
 
 1. Baixe `cs-training.csv` em <https://www.kaggle.com/c/GiveMeSomeCredit/data> (exige login e aceite das regras da competição).
 2. Salve em `data/cs-training.csv` (a pasta `data/` não é versionada, porque os dados pertencem ao Kaggle).
-3. Abra o notebook e rode **Run All**. A semente fixa (`SEED = 42`) reproduz os resultados. Leva poucos minutos.
+3. Abra o notebook e rode **Run All**. A semente fixa (`SEED = 42`) reproduz os resultados. Leva cerca de 5 minutos.
